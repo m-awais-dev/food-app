@@ -1,4 +1,10 @@
-import React, { createContext, useContext, useReducer, useEffect, useState } from "react";
+import React, {
+  createContext,
+  useContext,
+  useReducer,
+  useEffect,
+  useState,
+} from "react";
 
 const CartStateContext = createContext();
 const CartDispatchContext = createContext();
@@ -7,8 +13,10 @@ const initialState = { items: [] };
 
 function cartReducer(state, action) {
   switch (action.type) {
+    // 🟢 Add Item (with topping support)
     case "ADD_ITEM": {
       const item = action.payload;
+
       const exist = state.items.find((i) => i.id === item.id);
       if (exist) {
         return {
@@ -18,40 +26,98 @@ function cartReducer(state, action) {
           ),
         };
       }
-      return { ...state, items: [...state.items, { ...item, qty: 1 }] };
+
+      return {
+        ...state,
+        items: [
+          ...state.items,
+          {
+            ...item,
+            qty: 1,
+            toping_qty: 0, // default topping quantity
+            hasTopping: false,
+          },
+        ],
+      };
     }
 
-    case "INCREMENT": {
+    // 🟢 Increase quantity
+    case "INCREMENT":
       return {
         ...state,
         items: state.items.map((i) =>
           i.id === action.payload ? { ...i, qty: i.qty + 1 } : i
         ),
       };
-    }
 
-    case "DECREMENT": {
+    // 🟢 Decrease quantity
+    case "DECREMENT":
       return {
         ...state,
         items: state.items
           .map((i) =>
-            i.id === action.payload ? { ...i, qty: Math.max(1, i.qty - 1) } : i
+            i.id === action.payload
+              ? { ...i, qty: Math.max(1, i.qty - 1) }
+              : i
           )
           .filter((i) => i.qty > 0),
       };
-    }
 
-    case "REMOVE": {
-      return { ...state, items: state.items.filter((i) => i.id !== action.payload) };
-    }
+    // 🧀 Increase topping
+    case "INCREASE_TOPPING":
+      return {
+        ...state,
+        items: state.items.map((i) =>
+          i.id === action.payload
+            ? {
+                ...i,
+                hasTopping: true,
+                toping_qty: (i.toping_qty || 0) + 1,
+              }
+            : i
+        ),
+      };
 
-    case "CLEAR": {
+    // 🧀 Decrease topping
+    case "DECREASE_TOPPING":
+      return {
+        ...state,
+        items: state.items.map((i) =>
+          i.id === action.payload
+            ? {
+                ...i,
+                toping_qty: Math.max(0, (i.toping_qty || 0) - 1),
+                hasTopping: (i.toping_qty || 0) - 1 > 0,
+              }
+            : i
+        ),
+      };
+
+    // 🧀 Remove topping
+    case "REMOVE_TOPPING":
+      return {
+        ...state,
+        items: state.items.map((i) =>
+          i.id === action.payload
+            ? { ...i, toping_qty: 0, hasTopping: false }
+            : i
+        ),
+      };
+
+    // 🗑️ Remove item
+    case "REMOVE":
+      return {
+        ...state,
+        items: state.items.filter((i) => i.id !== action.payload),
+      };
+
+    // 🧹 Clear entire cart
+    case "CLEAR":
       return initialState;
-    }
 
-    case "SET_CART": {
+    // 🧩 Load from localStorage
+    case "SET_CART":
       return action.payload;
-    }
 
     default:
       return state;
@@ -62,7 +128,7 @@ export const CartProvider = ({ children }) => {
   const [state, dispatch] = useReducer(cartReducer, initialState);
   const [isLoaded, setIsLoaded] = useState(false);
 
-  // ✅ Load from localStorage once (and only once)
+  // ✅ Load from localStorage once
   useEffect(() => {
     const stored = localStorage.getItem("cart");
     if (stored) {
@@ -76,14 +142,13 @@ export const CartProvider = ({ children }) => {
     setIsLoaded(true);
   }, []);
 
-  // ✅ Save whenever cart changes — but only after initial load
+  // ✅ Save cart to localStorage when it changes
   useEffect(() => {
     if (isLoaded) {
       localStorage.setItem("cart", JSON.stringify(state));
     }
   }, [state, isLoaded]);
 
-  // ⏳ Prevent rendering before cart is loaded
   if (!isLoaded) return null;
 
   return (

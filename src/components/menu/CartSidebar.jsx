@@ -21,91 +21,100 @@ const CartSidebar = () => {
         </div>
       ) : (
         <ul className="space-y-3 flex-1 pr-2 pb-3">
-          {items.map((item) => (
-            <li key={item.id} className="flex items-center gap-3 border-b pb-2">
-              <img
-                src={item.image || "/assets/images/no-image.png"}
-                alt={item.name}
-                className="w-12 h-12 object-cover rounded"
-              />
+          {items.map((item) => {
+            const basePrice = Number(item.sale_price || item.price || 0);
+            const toppingPrice =
+              item.is_toping && item.toping_price
+                ? Number(item.toping_price)
+                : 0;
+            const finalPrice = basePrice + toppingPrice;
 
-              <div className="flex-1">
-                <div className="font-medium text-sm">{item.name}</div>
-                <div className="text-xs text-gray-500">Rs. {item.price}</div>
-              </div>
+            return (
+              <li
+                key={item.id}
+                className="flex items-center gap-3 border-b pb-2"
+              >
+                <img
+                  src={item.image || "/assets/images/no-image.png"}
+                  alt={item.name}
+                  className="w-12 h-12 object-cover rounded"
+                />
 
-              <div className="flex flex-col items-center gap-1">
-                <div className="flex items-center gap-2">
-                  <RiDeleteBin5Line
-                    onClick={() =>
-                      dispatch({ type: "REMOVE", payload: item.id })
-                    }
-                    className="text-primary cursor-pointer w-5 h-5 mt-1"
-                  />
-                  <button
-                    onClick={() =>
-                      dispatch({ type: "DECREMENT", payload: item.id })
-                    }
-                    className="px-2 py-1 border rounded"
-                  >
-                    -
-                  </button>
-                  <span>{item.qty}</span>
-                  <button
-                    onClick={() =>
-                      dispatch({ type: "INCREMENT", payload: item.id })
-                    }
-                    className="px-2 py-1 border rounded"
-                  >
-                    +
-                  </button>
+                <div className="flex-1">
+                  <div className="font-medium text-sm">{item.name}</div>
+
+                  <div className="text-xs text-gray-500">
+                    Rs. {basePrice}
+                    {item.is_toping ? (
+                      <span className="text-primary ml-1">
+                        + Rs.{toppingPrice} (topping)
+                      </span>
+                    ) : null}
+                  </div>
+
+                  <div className="text-xs text-gray-700 mt-1">
+                    Total: Rs. {finalPrice * item.qty}
+                  </div>
                 </div>
-              </div>
-            </li>
-          ))}
+
+                <div className="flex flex-col items-center gap-1">
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() =>
+                        dispatch({ type: "DECREMENT", payload: item.id })
+                      }
+                      className="px-2 py-1 border rounded hover:bg-gray-100"
+                    >
+                      -
+                    </button>
+                    <span className="font-medium">{item.qty}</span>
+                    <button
+                      onClick={() =>
+                        dispatch({ type: "INCREMENT", payload: item.id })
+                      }
+                      className="px-2 py-1 border rounded hover:bg-gray-100"
+                    >
+                      +
+                    </button>
+                    <RiDeleteBin5Line
+                      onClick={() =>
+                        dispatch({ type: "REMOVE", payload: item.id })
+                      }
+                      className="text-primary cursor-pointer w-5 h-5 ml-1"
+                    />
+                  </div>
+                </div>
+              </li>
+            );
+          })}
         </ul>
       )}
 
-      <div className="mt-3 pt-3">
+      <div className="mt-3 pt-3 border-t">
         <div className="flex justify-between font-bold text-base mb-2">
           <span>Total</span>
           <span>Rs. {total}</span>
         </div>
       </div>
 
-      {/* Simple static form (no functions or logic) */}
+      {/* 🧾 Delivery Form */}
       <form className="mt-2 p-3 rounded-lg space-y-3">
         <h5 className="font-semibold text-gray-700 mb-2">Delivery Details</h5>
 
-        <input
-          type="text"
-          placeholder="Full Name"
-          className="w-full border rounded-md p-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
-        />
-
-        <input
-          type="tel"
-          placeholder="Phone Number"
-          className="w-full border rounded-md p-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
-        />
-
-        <input
-          type="email"
-          placeholder="Email Address"
-          className="w-full border rounded-md p-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
-        />
-
-        <input
-          type="text"
-          placeholder="City"
-          className="w-full border rounded-md p-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
-        />
-
-        <input
-          type="text"
-          placeholder="Postal Code"
-          className="w-full border rounded-md p-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
-        />
+        {[
+          "Full Name",
+          "Phone Number",
+          "Email Address",
+          "City",
+          "Postal Code",
+        ].map((placeholder, i) => (
+          <input
+            key={i}
+            type="text"
+            placeholder={placeholder}
+            className="w-full border rounded-md p-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
+          />
+        ))}
 
         <textarea
           placeholder="Full Delivery Address"

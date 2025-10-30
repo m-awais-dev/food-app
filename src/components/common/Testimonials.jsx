@@ -28,7 +28,7 @@ const testimonials = [
 
 const Testimonials = () => {
   return (
-    <section className="relative bg-[#f4f1ea] py-36 flex flex-col items-center justify-center">
+    <section className="relative bg-[#f4f1ea] py-16 flex flex-col items-center justify-center">
       <div className="relative w-full max-w-5xl text-center px-6">
         <Swiper
           modules={[Navigation]}

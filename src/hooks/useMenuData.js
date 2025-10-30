@@ -8,6 +8,7 @@ const fetchRestaurant = async () => {
     menus: record?.menus || [],
     categories: record?.menu_categories || [],
     subcategories: record?.menu_sub_categories || [],
+    flavours: record?.flavours || [], // ✅ include flavours from backend
     raw: record,
   };
 };

@@ -2,7 +2,6 @@ import React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 
-// ✅ Fetch restaurant menu data
 const fetchMenuData = async () => {
   const res = await fetch("https://backend.mykaptaan.com/api/restaurant/6");
   if (!res.ok) throw new Error("Failed to fetch menu data");

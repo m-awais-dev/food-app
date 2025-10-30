@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+@theme {
+  /* --color-primary: #f39c12; */
+  --color-primary: #e53533;
+  
+  --font-sans: "Segoe UI", sans-serif;
+}
+
+
+
+body {
+  @apply bg-[#f4f1ea];
+}
